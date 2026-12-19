@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" data-type="software" data-theme="green" data-motion data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#040706">
+  <title>Krishna Gelra | Forward Deployed Data &amp; AI Engineer</title>
+  <meta name="description" content="Krishna Gelra’s projects in voice interfaces, machine learning and real-time data, plus open-source contributions and notebooks.">
+  <meta property="og:title" content="Krishna Gelra | Developer portfolio">
+  <meta property="og:description" content="Explore my projects, GitHub activity and experiments in an interactive ASCII terminal.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/pixel.svg">
+  <link rel="preload" as="font" href="assets/fonts/jersey-10.woff2" crossorigin>
+  <link rel="preload" as="font" href="assets/fonts/ibm-plex-mono.woff2" crossorigin>
+  <script>
+    const root = document.documentElement;
+    root.classList.add('m-enter');
+    setTimeout(() => root.classList.add('m-enter-done'), 700);
+    let manualPause = false;
+    try {
+      const theme = localStorage.getItem('kg-theme');
+      if (['green', 'blue', 'red', 'mono'].includes(theme)) root.dataset.theme = theme;
+      manualPause = localStorage.getItem('kg-paused') === 'true';
+    } catch {}
+    if (manualPause || matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.paused = 'true';
+  </script>
+  <link rel="stylesheet" href="assets/motion/motion.css">
+  <link rel="stylesheet" href="style.css?v=scene8">
+  <script defer src="assets/calendar.js?v=1"></script>
+  <script defer src="assets/activity.js?v=vectors3"></script>
+  <script defer src="computer.js"></script>
+  <script defer src="portfolio.js?v=scroll7"></script>
+  <script defer src="assets/gsap/gsap.min.js"></script>
+  <script defer src="assets/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="assets/scroll.js?v=scroll7"></script>
+  <script type="module" src="art.js?v=scene8"></script>
+  <script type="module" src="assets/showreel.js?v=scroll7"></script>
+  <script type="module" src="assets/motion/motion.js"></script>
+  <script type="module" src="assets/moments/moments.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home" aria-label="KrishnaG-101 home"><i class="alien"></i>KrishnaG-101</a>
+      <nav aria-label="Main" id="nav">
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#credentials">Credentials</a>
+        <a href="#workbench">Workbench</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="toolbar">
+        <button class="terminal-link" data-terminal><span class="shell-icon">&gt;_</span> Terminal <kbd>/</kbd></button>
+        <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span></span></button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+  <aside class="display" aria-label="Display preferences">
+    <button id="settings" aria-controls="preferences" aria-expanded="false" aria-label="Display settings" title="Display settings">
+      <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+        <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+      </svg>
+    </button>
+    <div id="preferences" hidden>
+      <div class="preference"><span>Theme</span>
+        <div class="swatches" role="group" aria-label="Color theme">
+          <button data-color="green" aria-label="Green theme" title="Green" aria-pressed="true"></button>
+          <button data-color="blue" aria-label="Blue theme" title="Blue" aria-pressed="false"></button>
+          <button data-color="red" aria-label="Red theme" title="Red" aria-pressed="false"></button>
+          <button data-color="mono" aria-label="Black and white theme" title="Black and white" aria-pressed="false"></button>
+        </div>
+      </div>
+      <button class="pause">Pause motion</button>
+      <button id="watch-rain">Full-screen rain <span>⛶</span></button>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section class="hero" id="home" data-enter data-sc-act="intro">
+      <div class="wrap intro">
+        <div class="identity">
+          <p class="prompt">Hello, world!</p>
+          <h1 aria-label="Krishna Gelra">Krishna <span>Gelra<i class="cursor"></i></span></h1>
+          <p class="lead"><strong>Forward Deployed Data &amp; AI Engineer</strong> I build voice interfaces and real-time data tools. I also mentor students through GRID.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="https://github.com/KrishnaG-101"><i class="github"></i>View GitHub</a>
+            <a class="btn btn--secondary" href="https://www.linkedin.com/in/krishna-gelra/"><i class="linkedin"></i>LinkedIn</a>
+          </div>
+        </div>
+        <button class="computer" data-enter-media data-terminal aria-label="Open terminal on the ASCII computer" title="Open terminal">
+          <canvas width="1200" height="1080" id="crt" aria-hidden="true"></canvas>
+        </button>
+        <div class="hero-foot">
+          <a href="#projects"><span class="shell-icon" aria-hidden="true">&gt;</span>View projects</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" data-sc-act="projects">
+      <div class="wrap">
+        <div class="section-top">
+          <h2>Selected projects</h2>
+          <a class="inline" href="https://github.com/KrishnaG-101?tab=repositories">All repositories ↗</a>
+        </div>
+        <div class="showcase">
+          <div class="preview">
+            <div class="monitor">
+              <div class="monitor-bar"><span id="counter">01 / 08</span><span id="signal">PR-WHISPERER</span></div>
+              <canvas id="illustration" width="840" height="480" aria-hidden="true"></canvas>
+              <div class="monitor-controls">
+                <button id="previous" aria-label="Previous project">←</button>
+                <button id="next" aria-label="Next project">→</button>
+                <a id="source-link" href="https://github.com/KrishnaG-101/PR-Whisperer">View source ↗</a>
+              </div>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <p id="summary">Voice-driven code review and API change detection.</p>
+              <small id="languages">Wispr Flow · Gemini · FastAPI</small>
+              <button class="inline" id="inspect" hidden>See risk review</button>
+            </div>
+          </div>
+          <div class="project-list" role="group" aria-label="Preview a project">
+            <div class="project">
+              <button data-art="mic" data-summary="Voice-driven code review and API change detection." data-tech="Wispr Flow · Gemini · FastAPI" aria-pressed="true"><span>01</span>PR-Whisperer</button>
+              <a href="https://github.com/KrishnaG-101/PR-Whisperer" aria-label="Open PR-Whisperer on GitHub">↗</a>
+            </div>
+            <div class="project">
+              <button data-art="shield" data-summary="Real-time payment fraud detection." data-tech="Kafka · Flink SQL · Python" aria-pressed="false"><span>02</span>PayGuard</button>
+              <a href="https://github.com/KrishnaG-101/Payguard" aria-label="Open PayGuard on GitHub">↗</a>
+            </div>
+            <div class="project">
+              <button data-art="chart" data-summary="Market signals for Indian equities, explained with SHAP." data-tech="Python · SHAP · Streamlit" aria-pressed="false"><span>03</span>NiftyAlpha</button>
+              <a href="https://github.com/KrishnaG-101/NiftyAlpha" aria-label="Open NiftyAlpha on GitHub">↗</a>
+            </div>
+            <div class="project">
+              <button data-art="globe" data-summary="A news reader with adjustable tone and article Q&A." data-tech="Gemini · RSS · Python" aria-pressed="false"><span>04</span>The Conversational Times</button>
+              <a href="https://github.com/KrishnaG-101/The-Conversational-Times" aria-label="Open The Conversational Times on GitHub">↗</a>
+            </div>
+            <div class="project">
+              <button data-art="agents" data-summary="Five agents search three knowledge bases for customer support." data-tech="Amazon Bedrock · Strands · DynamoDB" aria-pressed="false"><span>05</span>Multi-Agent RAG</button>
+              <a href="https://github.com/KrishnaG-101/AWS-Udacity-Multi-Agent-RAG-Project" aria-label="Open Multi-Agent RAG on GitHub">↗</a>
+            </div>
+            <div class="project">
+              <button data-art="map" data-summary="Food delivery time estimates from traffic and weather." data-tech="XGBoost · FastAPI · Docker" aria-pressed="false"><span>06</span>Urban ETA</button>
+              <a href="https://github.com/KrishnaG-101/Urban-Food-Delivery-ETA-Predictor" aria-label="Open Urban ETA on GitHub">↗</a>
+            </div>
+            <div class="project">
+              <button data-art="chat" data-summary="A support chatbot that remembers previous requests." data-tech="AgentCore · Nova Pro · MCP" aria-pressed="false"><span>07</span>AWS Customer Care</button>
+              <a href="https://github.com/KrishnaG-101/AWS-Udacity-Customer-Care-Chatbot" aria-label="Open AWS Customer Care on GitHub">↗</a>
+            </div>
+            <div class="project">
+              <button data-art="trees" data-summary="Spotting fires in drone imagery." data-tech="TensorFlow · Python · CNN" aria-pressed="false"><span>08</span>Forest Fire Detection</button>
+              <a href="https://github.com/KrishnaG-101/Forest-Fire-Detection-using-Deep-Learning" aria-label="Open Forest Fire Detection on GitHub">↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" data-sc-act="experience">
+      <div class="wrap">
+        <div class="career">
+          <div>
+            <h2>Experience</h2>
+            <div class="timeline">
+              <div>
+                <small>Sep – Nov 2026 · Rupnagar, Punjab</small>
+                <h3>IIT Ropar · Research &amp; Development</h3>
+                <div class="role">Young Professional (AI Engineer &amp; Researcher)</div>
+                <ul>
+                  <li>Built <strong>GuruSetu Video Timeline</strong>, a Kanban board for instructors and production teams to coordinate recording, editing and review.</li>
+                  <li>Maintained <strong>Ajrasakha</strong> and researched agent workflows, knowledge bases and guardrails in Amazon Bedrock, along with Zoho Catalyst architectures.</li>
+                  <li>Created three <strong>Matrix Mystics</strong> demos covering recommender systems, PageRank and dimensionality reduction. Mentored interns through Samagama.</li>
+                </ul>
+              </div>
+              <div>
+                <small>Jul – Sep 2026 · Rupnagar, Punjab</small>
+                <h3>ANNAM AI</h3>
+                <div class="role">Young Professional (AI/ML Engineer &amp; Researcher)</div>
+                <ul>
+                  <li>Built the modular <strong>Language Puzzles</strong> framework, interactive visual labs and landing page for <strong>Tenali</strong>. Maintained the open-source platform and mentored contributors.</li>
+                  <li>Wrote applied linear algebra questions for Matrix Mystics, conducted live oral exams and mentored student cohorts through Samagama.</li>
+                </ul>
+              </div>
+              <div>
+                <small>Oct 2022 – Jun 2026</small>
+                <h3>Bachelor of Computer Science Engineering</h3>
+                <p>Sri Aurobindo Institute of Technology, Indore · 7.85/10 CGPA</p>
+              </div>
+            </div>
+          </div>
+          <button class="headshot" aria-label="Show sketched portrait of Krishna Gelra" aria-pressed="false">
+            <span class="print">
+              <img src="assets/portrait.webp" alt="Krishna Gelra" loading="lazy">
+              <img src="assets/sketch.webp" alt="" fetchpriority="low">
+            </span>
+            <span class="switch-label" aria-hidden="true">[ <span>Photo</span> / <span>Sketch</span> ]</span>
+          </button>
+        </div>
+        <div class="community">
+          <div>
+            <small>Dec 2024 – present</small>
+            <h3>Founder &amp; CEO · <a href="https://www.linkedin.com/company/grid-community/">GRID Community ↗</a></h3>
+            <p>I’ve mentored <strong>300+ students</strong> in computer science and organized workshops, competitions and community events.</p>
+          </div>
+          <div>
+            <small>Aug 2025 – Jan 2026</small>
+            <h3>Google Student Ambassador</h3>
+            <p>I introduced <strong>1,000+ students</strong> to Gemini and ran <strong>10+ workshops</strong> on using it to study, write code and create content.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="night" id="tokyo" data-sc-act="gallery">
+      <button id="scene" aria-label="Explore the scene. Press Enter and use the arrow keys." aria-describedby="secret">
+        <span id="secret"><span class="secret-art" aria-hidden="true"></span><span class="secret-line"></span></span>
+        <canvas width="1600" height="800" aria-hidden="true"></canvas>
+        <canvas id="code-curtain" width="1600" height="800" aria-hidden="true" hidden></canvas>
+      </button>
+      <div class="scene-notes">
+        <a data-scene-source href="https://ascii.rest/"><span data-scene-name aria-live="polite">ascii.rest</span> ↗</a>
+        <span>Move or drag to explore</span>
+        <button id="swap-scene" type="button"><span aria-hidden="true">⇄</span> Switch scene</button>
+      </div>
+    </div>
+
+    <section id="credentials" data-sc-act="credentials">
+      <div class="wrap">
+        <div class="section-top">
+          <h2>Credentials</h2>
+          <div class="filters" role="group" aria-label="Filter credentials">
+            <button data-filter="all" aria-pressed="true">All</button>
+            <button data-filter="industry" aria-pressed="false">Industry</button>
+            <button data-filter="nptel" aria-pressed="false">NPTEL</button>
+            <button data-filter="programs" aria-pressed="false">Programs</button>
+          </div>
+        </div>
+        <div class="proofs">
+          <a href="assets/proofs/streaming.webp" data-group="industry">
+            <span>Confluent</span><b>Data Streaming Engineer – Architect</b><small>Dec 2026</small>
+          </a>
+          <a href="assets/proofs/language.webp" data-group="nptel">
+            <span>IIT Madras · NPTEL</span><b>Introduction to Large Language Models</b><small>Top 5% · 80/100 · 2026</small>
+          </a>
+          <a href="assets/proofs/python.webp" data-group="nptel">
+            <span>IIT Madras · NPTEL</span><b>Programming, Data Structures and Algorithms Using Python</b><small>Top 1% · 91/100 · 2023</small>
+          </a>
+          <a href="assets/proofs/c.webp" data-group="nptel">
+            <span>IIT Kharagpur · NPTEL</span><b>Problem Solving Through Programming in C</b><small>Top 1% · 90/100 · 2023</small>
+          </a>
+          <a href="assets/proofs/data.webp" data-group="industry">
+            <span>Microsoft</span><b>Azure Data Fundamentals</b><small>Jun 2025</small>
+          </a>
+          <a href="assets/proofs/ai-engineer.webp" data-group="industry">
+            <span>Microsoft</span><b>Azure AI Engineer Associate</b><small><time datetime="2025-06-20">Jun 2025</time></small>
+          </a>
+          <a href="assets/proofs/llm.webp" data-group="programs">
+            <span>DataTalks.Club</span><b>LLM Zoomcamp</b><small>Aug 2026</small>
+          </a>
+          <a href="assets/proofs/mlops.webp" data-group="programs">
+            <span>DataTalks.Club</span><b>MLOps Zoomcamp</b><small>Aug 2025</small>
+          </a>
+          <a href="assets/proofs/leadership.webp" data-group="programs">
+            <span>Aspire Institute</span><b>Aspire Leaders Program</b><small>Oct 2025</small>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="workbench" aria-label="Workbench" data-sc-act="workbench">
+      <div class="wrap section-top">
+        <h2>Workbench</h2>
+        <div class="filters" role="group" aria-label="Workbench views">
+          <a href="#activity" aria-current="page">GitHub</a>
+          <a href="#stack">Tech stack</a>
+          <a href="#notebooks">Notebooks</a>
+        </div>
+      </div>
+    <div id="activity" class="pane">
+      <div class="wrap">
+        <div class="section-top">
+          <h2>GitHub activity</h2>
+          <a class="inline" href="https://github.com/KrishnaG-101#js-contribution-activity">View on GitHub</a>
+        </div>
+        <div class="calendar">
+          <div class="calendar-meta">
+            <span id="calendar-range"></span>
+            <span id="calendar-source">Public calendar · Saved copy</span>
+          </div>
+          <div class="stats">
+            <p><b id="total"></b> contributions</p>
+            <p><b id="active"></b> active days</p>
+            <p><b id="streak"></b> longest streak</p>
+          </div>
+          <div class="graph-scroll">
+            <div class="graph">
+              <div class="months"></div>
+              <div class="days" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+              <div id="cells" role="group" aria-label="Daily contributions. Use arrow keys to explore dates."></div>
+            </div>
+          </div>
+          <div class="legend">
+            <output id="date"></output>
+            <button class="inline" id="zoom" aria-pressed="false">Enlarge grid</button>
+            <span>Less <i></i><i></i><i></i><i></i><i></i> More</span>
+          </div>
+        </div>
+        <h3>Merged pull requests</h3>
+        <div class="rows">
+          <a href="https://github.com/vicharanashala/tenali/pull/35"><b>Tenali #35</b><span>Language puzzle framework and word creation game</span></a>
+          <a href="https://github.com/vicharanashala/tenali/pull/334"><b>Tenali #334</b><span>Responsive landing page</span></a>
+          <a href="https://github.com/vicharanashala/ajrasakha/pull/1421"><b>Ajrasakha #1421</b><span>Issue templates and a guide for first-time contributors</span></a>
+        </div>
+        <div class="activity-links">
+          <a class="inline more" href="https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AKrishnaG-101">All merged pull requests</a>
+          <a class="inline more" href="https://github-readme-insight-terminal-asci.vercel.app/svg/dashboard?user=KrishnaG-101&amp;theme=windows">PowerShell dashboard</a>
+          <a class="inline more" href="https://streak-stats.demolab.com?user=KrishnaG-101&amp;hide_border=true&amp;background=19090E&amp;ring=FF5364&amp;fire=FF9696&amp;currStreakLabel=FF9696&amp;sideLabels=FF9696&amp;currStreakNum=FFE5E5&amp;sideNums=FFE5E5&amp;dates=FFADB0">All-time streaks</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="stack" class="pane" hidden>
+      <div class="wrap">
+        <h2>Tech stack</h2>
+        <div class="tool-grid" id="tools"></div>
+        <div class="rows">
+          <a href="https://github.com/KrishnaG-101/AWS-Udacity-Using-a-Pre-Trained-Image-Classfier-to-Identify-Dog-Breeds"><b>Machine learning</b><span>Identifying dog breeds with PyTorch</span></a>
+          <a href="https://github.com/KrishnaG-101/AWS-Udacity-Customer-Support-AI-Agent"><b>Cloud</b><span>Customer support on Bedrock AgentCore with cross-session memory</span></a>
+          <a href="https://github.com/KrishnaG-101/Food-Delivery-Service-Using-MERN-Stack"><b>Web</b><span>A food delivery storefront and admin panel on the MERN stack</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div id="notebooks" class="pane" hidden>
+      <div class="wrap split">
+        <div>
+          <h2>Notebooks</h2>
+          <div class="rows experiments">
+            <a href="https://github.com/KrishnaG-101/NiftyAlpha/tree/main/notebooks"><b>NiftyAlpha</b><span>Explore 50 Nifty stocks, train XGBoost models and backtest trading signals with transaction costs.</span></a>
+            <a href="https://github.com/KrishnaG-101/Urban-Food-Delivery-ETA-Predictor"><b>Delivery time regression</b><span>How many minutes until a food order arrives?</span></a>
+            <a href="https://github.com/KrishnaG-101/AWS-Udacity-Transformers-for-Movie-Review-Sentiment-Analysis"><b>Sentiment analysis</b><span>My PyTorch model classified 75.7% of 25,000 IMDb test reviews correctly.</span></a>
+            <a href="https://github.com/KrishnaG-101/Forest-Fire-Detection-using-Deep-Learning"><b>Forest fire detection</b><span>Can a neural network spot fire in drone images?</span></a>
+            <a href="https://github.com/KrishnaG-101/Germany-Used-Cars-Price-Prediction"><b>Price prediction and MLOps</b><span>What determines a used car’s price in Germany?</span></a>
+          </div>
+          <a class="inline more" href="https://github.com/KrishnaG-101/Data-Science-and-Machine-Learning-Projects">Data science collection</a>
+        </div>
+        <div class="python" aria-hidden="true"></div>
+      </div>
+    </div>
+    </section>
+
+    <section id="about" data-sc-act="contact">
+      <div class="wrap split">
+        <button class="portrait" aria-label="Show Krishna Gelra’s sketch as ASCII art" aria-pressed="false">
+          <img src="assets/sketch-cutout.png" width="1254" height="1254" alt="Pencil sketch of Krishna Gelra" loading="lazy">
+          <canvas width="1560" height="1560" aria-hidden="true"></canvas>
+          <span class="portrait-mode" aria-hidden="true">[ ASCII ]</span>
+        </button>
+        <div>
+          <h2 data-moment="liquid-type" data-moment-opts='{"strength":0.45}'>After hours</h2>
+          <p>I play sports and music. When I’m in the mood for a puzzle, I work through <a class="inline" href="https://github.com/KrishnaG-101/Problem-Solving-and-Competitive-Programming-Practice">competitive programming problems</a>.</p>
+          <details>
+            <summary>git blame model.ipynb</summary>
+            <pre>  /\_/\     Accuracy   100%
+ ( o.o )    Precision  100%
+  &gt; ^ &lt;     Recall     100%
+
+  /\_/\     train.csv  → train.csv
+ ( -.- )    test.csv   → train.csv
+  &gt; ^ &lt;     Ah.</pre>
+          </details>
+          <h3>Let’s talk</h3>
+          <p>Working on a voice interface, planning a workshop or looking for a mentor? Send me a note on LinkedIn.</p>
+          <div class="actions">
+            <a href="https://www.linkedin.com/in/krishna-gelra/" class="btn btn--primary"><i class="linkedin"></i>Connect on LinkedIn</a>
+            <button class="btn btn--secondary" data-terminal>Open terminal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer data-sc-act="signature">
+    <div class="wrap signature-area">
+      <div id="signature" tabindex="0" role="img" aria-label="Krishna Gelra. Hover, touch or use the arrow keys to light up individual hash marks.">Krishna Gelra</div>
+      <span id="signature-hint">Hold to watch the colors change</span>
+    </div>
+    <div class="wrap">
+      <a class="brand" href="#home"><i class="alien"></i>KrishnaG-101</a>
+      <div class="badges">
+        <a href="https://gitviews.com/"><img width="115" height="20" alt="Profile views" src="https://gitviews.com/user/KrishnaG-101.svg?style=flat-square&amp;label=profile%20views&amp;label-color=%23171b1a&amp;color=%2338413e"></a>
+        <a href="https://github.com/KrishnaG-101?tab=followers"><img width="96" height="20" alt="GitHub followers" src="https://img.shields.io/github/followers/KrishnaG-101?style=flat-square&amp;label=followers&amp;labelColor=171b1a&amp;color=38413e"></a>
+        <a href="https://github.com/KrishnaG-101?tab=repositories&amp;sort=stargazers"><img width="67" height="20" alt="Repository stars" src="https://img.shields.io/github/stars/KrishnaG-101?style=flat-square&amp;label=stars&amp;labelColor=171b1a&amp;color=38413e"></a>
+      </div>
+      <a class="inline" href="#home">Back to top</a>
+    </div>
+  </footer>
+
+  <dialog id="proof" aria-labelledby="proof-title">
+    <div class="titlebar"><span id="proof-title" aria-live="polite"></span><button class="close" aria-label="Close credential">×</button></div>
+    <img alt="">
+    <div class="proof-actions">
+      <button aria-label="Previous credential">←</button>
+      <a class="inline" target="_blank" rel="noopener">Open full size ↗</a>
+      <button aria-label="Next credential">→</button>
+    </div>
+  </dialog>
+  <dialog id="terminal" aria-label="Krishna's terminal">
+    <div class="titlebar"><span>krishna@portfolio:~</span><button class="close" aria-label="Close terminal">×</button></div>
+    <div id="history" role="log"></div>
+    <form id="command">
+      <label for="line">$</label><input id="line" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command">
+    </form>
+    <div class="shortcuts" role="group" aria-label="Quick commands">
+      <button>help</button>
+      <button>whoami</button>
+      <button>projects</button>
+      <button>scene</button>
+      <button>workbench</button>
+      <button>rain</button>
+      <button>clear</button>
+    </div>
+  </dialog>
+  <dialog id="risk" aria-labelledby="risk-title">
+    <div class="titlebar"><span id="risk-title">PayGuard / Risk review</span><button class="close" aria-label="Close risk review">×</button></div>
+    <pre>  payment events      customer profiles
+        |                      |
+   Apache Kafka                |
+        |                      |
+    Flink SQL                  |
+        |                      |
+        +--- normal --- pass   |
+        |                      |
+        +--- unusual ----------+
+                     |
+                risk review
+                     |
+          +----------+----------+
+          |          |          |
+       approve     verify     block</pre>
+    <p>Only flagged payments reach the language model. It reviews the transaction alongside the customer’s profile.</p>
+    <a class="inline" href="https://github.com/KrishnaG-101/Payguard">Explore PayGuard</a>
+  </dialog>
+  <div id="rain-controls" hidden role="group" aria-label="Krishna Gelra · Matrix rain">
+    <button id="rain-motion">Pause motion</button>
+    <button id="leave-rain">Exit rain <kbd>Esc</kbd></button>
+  </div>
+</body>
+</html>

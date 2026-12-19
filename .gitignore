@@ -1,0 +1,8 @@
+assets/resume/
+assets/images/
+assets/credentials/
+.taste-skill/
+.env*
+node_modules/
+Thumbs.db
+.DS_Store
