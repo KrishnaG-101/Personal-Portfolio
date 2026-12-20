@@ -6,6 +6,7 @@ const ctx = canvas.getContext('2d');
 const glyphStrip = document.createElement('canvas');
 const pause = $('.pause');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const touchScreen = matchMedia('(pointer: coarse)');
 const rainMode = () => document.body.classList.contains('rain-only');
 let awake = false;
 const travel = { rain: 0, signal: 0 };
@@ -74,44 +75,54 @@ function cacheGlyphs() {
   }
 }
 
-// Typeset the lettering once per size and theme. Reuse a small texture of
-// code characters so only the falling light needs updating in each frame.
-function makeRainName() {
-  const stacked = width < height * .95;
-  const lines = stacked ? ['Krishna', 'Gelra'] : ['Krishna Gelra'];
-  const layer = document.createElement('canvas');
-  const ink = layer.getContext('2d');
-  ink.font = '100px Jersey, monospace';
-  const size = Math.min(320, width * 86 / ink.measureText(lines[0]).width,
-    Math.max(60, height - 120) / lines.length);
-  const leading = Math.ceil(size * .73);
-  layer.width = Math.ceil(Math.min(width, size * ink.measureText(lines[0]).width / 100 + 24));
-  layer.height = Math.ceil(size + leading * (lines.length - 1));
-  ink.font = size + 'px Jersey, monospace';
-  ink.textAlign = 'center';
-  const metrics = ink.measureText('Krishna');
-  const baseline = (size + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
-  lines.forEach((line, i) => ink.fillText(line, layer.width / 2, baseline + i * leading));
+const letters = {
+  K: [17,18,20,24,20,18,17], R: [30,17,17,30,20,18,17],
+  I: [31,4,4,4,4,4,31], S: [15,16,16,14,1,1,30],
+  H: [17,17,17,31,17,17,17], N: [17,25,25,21,19,19,17],
+  A: [14,17,17,31,17,17,17], G: [15,16,16,23,17,17,15],
+  E: [31,16,16,30,16,16,31], L: [16,16,16,16,16,16,31],
+  ' ': [0,0,0,0,0,0,0]
+};
+function signatureGrid(compact) {
+  const lines = compact ? ['KRISHNA','GELRA'] : ['KRISHNA GELRA'];
+  // A 3×3 stamp on a two-cell pitch joins diagonal strokes too.
+  const columns = lines[0].length * 13 - 2;
+  const rows = lines.length * 17 - 2;
+  const cells = new Set();
+  lines.forEach((line, row) => {
+    const left = (lines[0].length - line.length) * 13 / 2;
+    [...line].forEach((letter, position) => {
+      letters[letter].forEach((bits, y) => {
+        for (let col = 0; col < 5; col++) {
+          if (!(bits & (16 >> col))) continue;
+          for (let i = 0; i < 9; i++) {
+            const gx = left + position * 13 + col * 2 + i % 3;
+            const gy = row * 17 + y * 2 + Math.floor(i / 3);
+            cells.add(gy * columns + gx);
+          }
+        }
+      });
+    });
+  });
+  return { cells, columns, rows };
+}
 
-  const tile = document.createElement('canvas');
-  const step = Math.max(4, Math.min(8, Math.round(size / 27)));
-  tile.width = step * 23;
-  tile.height = step * 19;
-  const code = tile.getContext('2d');
-  code.fillStyle = accent;
-  code.globalAlpha = .45;
-  code.fillRect(0, 0, tile.width, tile.height);
-  code.font = 'bold ' + step + 'px Plex, monospace';
-  for (let y = 0; y < tile.height; y += step) {
-    for (let x = 0; x < tile.width; x += step) {
-      code.globalAlpha = .5 + Math.random() * .5;
-      code.fillText(charset[Math.floor(Math.random() * charset.length)], x, y + step - 1);
-    }
+// Use the same letter grid as the footer. A hash brightens where the leading
+// character passes, then settles back to the resting color behind the stream.
+function makeRainName() {
+  const grid = signatureGrid(width < height * .95);
+  const step = Math.min(width * .91 / grid.columns, (height - 100) / (grid.rows * 1.25), 15);
+  const left = (width - grid.columns * step) / 2;
+  const top = (height - grid.rows * step * 1.25) / 2 - 20;
+  const cells = [];
+  for (const index of grid.cells) {
+    const x = left + (index % grid.columns + .5) * step;
+    const y = top + (Math.floor(index / grid.columns) + .5) * step * 1.25;
+    // sizeRain creates two streams per column, starting at x = 2.
+    const column = Math.max(0, Math.floor((x - 2) / 17)) * 2;
+    cells.push({ x, y, column });
   }
-  ink.globalCompositeOperation = 'source-in';
-  ink.fillStyle = ink.createPattern(tile, 'repeat');
-  ink.fillRect(0, 0, layer.width, layer.height);
-  return { layer, x: Math.floor((width - layer.width) / 2), y: Math.floor((height - layer.height) / 2) - 16 };
+  return { cells, step };
 }
 
 function streamY(stream) {
@@ -120,22 +131,26 @@ function streamY(stream) {
 
 function lightRainName() {
   rainName ??= makeRainName();
-  const { layer, x, y } = rainName;
-  ctx.globalAlpha = .53;
-  ctx.drawImage(layer, x, y);
-  // Repaint the slice behind each passing tip, leaving a soft afterglow.
-  ctx.globalCompositeOperation = 'lighter';
-  for (const stream of streams) {
-    const left = Math.max(x, stream.x);
-    const span = Math.min(x + layer.width, stream.x + 17) - left;
-    if (span <= 0) continue;
-    const distance = (streamY(stream) - y - layer.height * .62) / (layer.height * .56);
-    const light = Math.max(0, 1 - distance * distance);
-    if (!light) continue;
-    ctx.globalAlpha = light * light * (.48 + stream.strength * .72);
-    ctx.drawImage(layer, left - x, 0, span, layer.height, left, y, span, layer.height);
+  const { cells, step } = rainName;
+  for (const stream of streams) stream.tip = streamY(stream);
+  ctx.save();
+  ctx.font = 'bold ' + step * 1.31 + 'px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const { x, y, column } of cells) {
+    let glow = 0;
+    for (let i = column; i < column + 2; i++) {
+      const stream = streams[i];
+      const distance = stream.tip - y;
+      if (distance < -12 || distance > 96) continue;
+      const trail = 1 - Math.abs(distance) / (distance < 0 ? 12 : 96);
+      glow = Math.max(glow, trail * trail);
+    }
+    ctx.fillStyle = glow > .8 ? '#fff' : accent;
+    ctx.globalAlpha = .53 + .47 * glow;
+    ctx.fillText('#', x, y);
   }
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
 }
 
 function paint() {
@@ -492,10 +507,13 @@ function log(text) {
   historyBox.scrollTop = historyBox.scrollHeight;
 }
 showHelp();
-function openTerminal() {
+function openTerminal(event) {
   toggleMenu(false);
+  // On a phone the quick commands should be reachable before the keyboard opens.
+  const typing = !touchScreen.matches || !event?.detail;
+  line.autofocus = typing;
   terminal.showModal();
-  line.focus();
+  if (typing) line.focus({ preventScroll: true });
 }
 let rainTrigger;
 function toggleRain(full) {
@@ -506,7 +524,7 @@ function toggleRain(full) {
   document.body.classList.toggle('rain-only', full);
   $('#rain-controls').hidden = !full;
   if (!full) rainName = null;
-  if (full) $('#leave-rain').focus();
+  if (full) $('#leave-rain').focus({ preventScroll: true });
   else rainTrigger?.focus({ preventScroll: true });
   paint();
 }
@@ -538,7 +556,7 @@ function execute(input) {
     toggleRain(true);
   } else if (/^theme (green|blue|red|mono)$/.test(command)) chooseTheme(command.split(' ')[1]);
   else log('Unknown command. Type help for options.');
-  if (terminal.open) line.focus();
+  if (terminal.open && !touchScreen.matches) line.focus({ preventScroll: true });
 }
 all('[data-terminal]').forEach(button => button.addEventListener('click', openTerminal));
 $('#leave-rain').addEventListener('click', () => toggleRain(false));

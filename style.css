@@ -16,7 +16,7 @@
   --mono: Plex,Consolas,monospace;
   --head: 82px;
 }
-html.sc-ready { scroll-behavior: smooth }
+html.sc-ready:not(.measuring) { scroll-behavior: smooth }
 :root[data-theme="blue"] { --accent: var(--blue); --bg: #04060a }
 :root[data-theme="red"] { --accent: var(--red); --bg: #090405 }
 :root[data-theme="mono"] {
@@ -114,7 +114,7 @@ h1 > span:not(.m-w) { display: block; color: var(--accent) }
 .btn--primary { background: var(--accent); color: #060a08; border-color: transparent; --action: var(--accent) }
 .btn--primary:hover { color: #050907; box-shadow: 0 4px 30px color-mix(in srgb,var(--accent) 18%,transparent) }
 .computer { width: 100%; max-width: max(520px,75vh); justify-self: center; position: relative; isolation: isolate; aspect-ratio: 600/540 }
-.computer::before { content: ''; position: absolute; inset: -15%; z-index: -1; background: radial-gradient(ellipse, var(--bg) 6%, color-mix(in srgb,var(--bg) 90%,transparent) 35%,transparent 68%) }
+.computer::before { content: ''; position: absolute; inset: -15%; pointer-events: none; z-index: -1; background: radial-gradient(ellipse, var(--bg) 6%, color-mix(in srgb,var(--bg) 90%,transparent) 35%,transparent 68%) }
 #crt { width: 100%; display: block; filter: drop-shadow(0 0 14px color-mix(in srgb,var(--accent) 16%,transparent)); transition: translate .3s }
 .computer:hover #crt { translate: 0 -5px }
 .hero-foot { position: absolute; bottom: 30px; inset-inline: 0; font-size: .875rem; color: #b3bdb8 }
@@ -292,7 +292,12 @@ nav.open { max-height: calc(100dvh - var(--head)); overflow-y: auto }
 #scene { position: relative; isolation: isolate; display: grid; place-items: center; width: min(100%,1600px); aspect-ratio: 2; margin: auto; container-type: inline-size; --x: 50%; --y: 50%; --r: 0; touch-action: pan-y; cursor: crosshair; scroll-margin-top: var(--head); overflow: hidden }
 #scene:focus-visible { outline-offset: -4px }
 #scene canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100% }
-#scene.exploring canvas { mask-image: radial-gradient(circle calc(.01px + var(--r) * 18cqw) at var(--x) var(--y), transparent 0 39%, #0002 55%, #000b 80%, black 100%) }
+#scene.exploring canvas {
+  --lens: radial-gradient(circle calc(.01px + var(--r) * var(--reach, 18cqw)) at var(--x) var(--y), transparent 0 39%, #0002 55%, #000b 80%, black 100%);
+  -webkit-mask-image: var(--lens);
+  mask-image: var(--lens);
+}
+#scene.touch-lens { --reach: 36cqw }
 #secret { color: #fff; text-align: center; max-width: 94cqw; font: var(--quote-size, 8cqw)/.94 Jersey,sans-serif; text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 55%, transparent); padding-bottom: 0 }
 #secret .secret-art { display: block; white-space: pre; width: max-content; margin: 0 auto 1.5cqw; text-align: left; font: 1cqw/1.02 var(--mono); color: var(--accent); text-shadow: 0 0 .7em color-mix(in srgb, var(--accent) 42%, transparent) }
 #scene[data-scene="misty-forest"] .secret-art { line-height: .86 }
@@ -514,6 +519,17 @@ footer .signature-area { width: min(94%,1720px); padding-top: clamp(40px,6vw,96p
 .monitor-bar, .monitor-controls { display: flex; align-items: center; font: .82rem var(--mono); padding-inline: 20px; gap: 8px; color: var(--muted) }
 .monitor-bar { min-height: 50px; justify-content: space-between; text-transform: uppercase; font-size: .78rem; letter-spacing: .03em; text-align: right }
 #counter { color: var(--accent); white-space: nowrap }
+#signal {
+  font-size: clamp(.8125rem, 4vw, 1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  color: var(--bg);
+  background: var(--accent);
+  padding: .2em .5em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
 #illustration { width: 100%; display: block; filter: drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 30%, transparent)) }
 .monitor-controls { padding: 10px 20px 16px 14px }
 .monitor-controls button { border: 1px solid var(--line); font-size: 1.3rem; width: 44px; height: 44px; background: var(--panel) }
@@ -603,6 +619,17 @@ footer .wrap:last-child { padding-bottom: 72px }
   body:not(.rain-only) #rain { height: 100lvh }
   header { backdrop-filter: none; background: var(--bg) }
   #illustration { filter: none }
+  #crt { filter: none; pointer-events: none }
+  .computer:hover #crt { translate: none }
+  #scene, #signature { touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
+  #scene:active { transform: none }
+  @media (max-width: 735px) {
+    .scene-notes > span { display: block; order: -1; flex-basis: 100%; text-align: center; padding-top: 4px }
+  }
+  #line { font-size: 16px }
+  #terminal { max-height: 90dvh }
+  #history { max-height: 36dvh }
+  #rain-controls kbd { display: none }
 }
 
 /* Only the moving layers opt into the scroll treatment. The normal page

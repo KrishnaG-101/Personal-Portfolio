@@ -4,8 +4,19 @@
   const { gsap, ScrollTrigger } = window;
   if (!gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
-  // A collapsing phone address bar shouldn't rebuild every scroll timeline.
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  // A global refresh temporarily scrolls to zero. On touch screens the browser
+  // can animate that seek while the URL bar or keyboard is changing size.
+  // These timelines have no pins, so we can remeasure them in place instead.
+  const touch = matchMedia('(pointer: coarse)').matches;
+  ScrollTrigger.config(touch
+    ? { ignoreMobileResize: true, autoRefreshEvents: 'none' }
+    : { ignoreMobileResize: true });
+  if (touch) {
+    // GSAP still runs its own orientation refresh. Its temporary positioning
+    // must be synchronous, even when section links use smooth scrolling.
+    ScrollTrigger.addEventListener('refreshInit', () => root.classList.add('measuring'));
+    ScrollTrigger.addEventListener('refresh', () => root.classList.remove('measuring'));
+  }
 
   // A column of phosphor turns into street lights at the vanishing point.
   // Reuse the rain's glyph atlas. Only repaint when the scroll front changes.
@@ -82,9 +93,8 @@
         { '--rule': 1, '--power-line': 0, ease: 'power1.out' });
   }
 
-  function build({ conditions }) {
-    if (conditions.reduce) return;
-    const small = conditions.mobile;
+  let syncTouchReveal;
+  function build(small) {
     root.classList.add('scroll-on');
     const home = sequence('#home', 'top top', 'bottom top', .24);
     home.to(travel, { rain: small ? .65 : 1.8, duration: 1 }, 0)
@@ -144,6 +154,7 @@
       painted = undefined;
       renderStreet();
     };
+    if (touch) syncTouchReveal = syncReveal;
     ScrollTrigger.addEventListener('refresh', syncReveal);
     syncReveal();
 
@@ -168,6 +179,7 @@
 
     return () => {
       ScrollTrigger.removeEventListener('refresh', syncReveal);
+      syncTouchReveal = null;
       print.style.removeProperty('--scan');
       print.style.removeProperty('--beam');
       root.classList.remove('scroll-on');
@@ -181,22 +193,32 @@
 
   let media;
   function motion() {
-    if (root.dataset.paused === 'true') {
+    if (root.dataset.paused === 'true' || (touch && reduced.matches)) {
       media?.revert();
       media = null;
+    } else if (!media && touch) {
+      // Rotating a phone can cross the desktop breakpoint. Keep one context
+      // in both orientations so matchMedia never tears down a live gesture.
+      media = gsap.context(() => build(true));
     } else if (!media) {
       media = gsap.matchMedia();
       media.add({
         desktop: '(min-width: 841px)',
         mobile: '(max-width: 840px)',
         reduce: '(prefers-reduced-motion: reduce)'
-      }, build);
+      }, ({ conditions }) => {
+        if (!conditions.reduce) return build(conditions.mobile);
+      });
     }
   }
+  function measure() {
+    if (!media) return;
+    if (!touch) return ScrollTrigger.refresh();
+    for (const trigger of ScrollTrigger.getAll()) trigger.refresh();
+    syncTouchReveal?.();
+  }
   motion();
-  document.fonts.ready.then(() => {
-    if (media) ScrollTrigger.refresh();
-  });
+  document.fonts.ready.then(() => touch ? queueRefresh() : measure());
   // Let the browser position an initial fragment before enabling smooth links.
   window.addEventListener('load', () => {
     requestAnimationFrame(() => root.classList.add('sc-ready'));
@@ -214,10 +236,20 @@
     clearTimeout(refresh);
     refresh = setTimeout(() => {
       refresh = 0;
-      if (media) ScrollTrigger.refresh();
+      measure();
     }, 450);
   }
   new ResizeObserver(queueRefresh).observe(document.body);
+  if (touch) {
+    // Keep the scroll range stable during height-only browser chrome changes.
+    let width = innerWidth;
+    window.addEventListener('resize', () => {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      queueRefresh();
+    });
+    window.addEventListener('pageshow', queueRefresh);
+  }
   window.addEventListener('scroll', () => {
     if (refresh) queueRefresh();
   }, { passive: true });

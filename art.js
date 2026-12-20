@@ -4,6 +4,8 @@ const page = document.documentElement;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const motionOff = () => page.dataset.paused === 'true' || reducedMotion.matches;
 const scene = document.querySelector('#scene');
+const coarse = matchMedia('(pointer: coarse)');
+if (coarse.matches) document.querySelector('.scene-notes > span').textContent = 'Tap or slide to reveal a message';
 const swap = document.querySelector('#swap-scene');
 const choices = {
   mono:  [['black-prism', 'Black Prism'], ['planet-scale', 'Planet Scale']],
@@ -180,7 +182,8 @@ function useLocalRenderer() {
   previousState = null;
   updateCity();
 }
-const cellSize = () => Math.min(8, Math.max(4, Math.ceil(scene.clientWidth * devicePixelRatio / 200)));
+// Keep all 200 columns, but avoid a 1600 × 800 pixel upload on small phones.
+const cellSize = () => Math.min(coarse.matches ? 5 : 8, Math.max(4, Math.ceil(scene.clientWidth * devicePixelRatio / 200)));
 function updateCity() {
   if (!update) return;
   const resolution = cellSize();
@@ -228,7 +231,7 @@ playback.observe(page, { attributes: true, attributeFilter: ['data-paused'] });
 document.addEventListener('visibilitychange', updateCity);
 
 // The moving aperture only affects the foreground. Never rescale the street.
-let lensFrame, lastFrame;
+let lensFrame, lastFrame, lensTimer;
 let x = 50, y = 50, targetX = 50, targetY = 50, radius = 0, open = false;
 function drift(now) {
   const dt = Math.min(60, now - lastFrame || 16);
@@ -237,7 +240,8 @@ function drift(now) {
   x += (targetX - x) * follow;
   y += (targetY - y) * follow;
   const size = open ? 1 : 0;
-  radius += (size - radius) * (motionOff() ? 1 : 1 - Math.exp(-dt / (open ? 235 : 140)));
+  const opening = scene.classList.contains('touch-lens') ? 105 : 235;
+  radius += (size - radius) * (motionOff() ? 1 : 1 - Math.exp(-dt / (open ? opening : 140)));
   if (Math.abs(size - radius) < .002) radius = size;
   scene.classList.toggle('exploring', radius > 0);
   scene.style.setProperty('--x', x + '%');
@@ -247,6 +251,7 @@ function drift(now) {
     ? requestAnimationFrame(drift) : 0;
 }
 function aperture(show, px = targetX, py = targetY) {
+  clearTimeout(lensTimer);
   targetX = px;
   targetY = py;
   if (!radius) { x = px; y = py; }
@@ -257,11 +262,20 @@ function aperture(show, px = targetX, py = targetY) {
   }
 }
 function explore(e) {
+  if (!e.isPrimary) return;
+  const touch = e.pointerType === 'touch';
+  scene.classList.toggle('touch-lens', touch);
   const rect = scene.getBoundingClientRect();
-  aperture(true, (e.clientX - rect.left) * 100 / rect.width, (e.clientY - rect.top) * 100 / rect.height);
+  const px = (e.clientX - rect.left) * 100 / rect.width;
+  const py = (e.clientY - rect.top) * 100 / rect.height;
+  // Keep the lens over the art and quote even when a thumb runs along the edge.
+  aperture(true, px, touch ? Math.min(77, Math.max(28, py - 8)) : py);
 }
 scene.addEventListener('pointerdown', explore);
 scene.addEventListener('pointermove', explore);
+scene.addEventListener('pointerup', e => {
+  if (e.pointerType === 'touch' && e.isPrimary) lensTimer = setTimeout(() => aperture(false), 2200);
+});
 scene.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') aperture(false); });
 scene.addEventListener('pointercancel', () => aperture(false));
 scene.addEventListener('blur', () => aperture(false));
@@ -275,14 +289,6 @@ scene.addEventListener('keydown', e => {
   aperture(true, Math.min(90, Math.max(10, targetX + (e.key === 'ArrowLeft' ? -9 : 9))), 55);
 });
 
-const letters = {
-  K: [17,18,20,24,20,18,17], R: [30,17,17,30,20,18,17],
-  I: [31,4,4,4,4,4,31], S: [15,16,16,14,1,1,30],
-  H: [17,17,17,31,17,17,17], N: [17,25,25,21,19,19,17],
-  A: [14,17,17,31,17,17,17], G: [15,16,16,23,17,17,15],
-  E: [31,16,16,30,16,16,31], L: [16,16,16,16,16,16,31],
-  ' ': [0,0,0,0,0,0,0]
-};
 const signature = document.querySelector('#signature');
 
 // Hue, lightness, chroma. Interpolate around the whole wheel without stopping
@@ -310,12 +316,14 @@ function light(elapsed) {
 
 // Generate a smooth repeating color track once. Only nearby hashes animate.
 const wheel = Array.from({ length: 97 }, (_, i) => ({ color: light(period * i / 96) }));
+const touchWheel = wheel.filter((_, i) => i % 4 === 0);
 let columns, rows, layout;
 let active = new Map();
-let selected;
+let selected, glowTimer;
 const marks = new Map();
 
 function darken() {
+  clearTimeout(glowTimer);
   for (const [node, animation] of active) {
     animation?.cancel();
     node.removeAttribute('data-heat');
@@ -332,43 +340,30 @@ function typeset() {
   layout = key;
   darken();
   marks.clear();
-  const lines = compact ? ['KRISHNA','GELRA'] : ['KRISHNA GELRA'];
-  // A 3×3 stamp on a two-cell pitch joins diagonal strokes too.
-  columns = lines[0].length * 13 - 2;
-  rows = lines.length * 17 - 2;
+  const grid = signatureGrid(compact);
+  columns = grid.columns;
+  rows = grid.rows;
   signature.style.setProperty('--cols', columns);
   signature.style.setProperty('--rows', rows);
   const fragment = document.createDocumentFragment();
-  lines.forEach((line, row) => {
-    const left = (lines[0].length - line.length) * 13 / 2;
-    [...line].forEach((letter, position) => {
-      letters[letter].forEach((bits, y) => {
-        for (let col = 0; col < 5; col++) {
-          if (!(bits & (16 >> col))) continue;
-          for (let i = 0; i < 9; i++) {
-            const gx = left + position * 13 + col * 2 + i % 3;
-            const gy = row * 17 + y * 2 + Math.floor(i / 3);
-            if (marks.has(gy * columns + gx)) continue;
-            const node = document.createElement('span');
-            node.style.gridArea = (gy + 1) + ' / ' + (gx + 1);
-            node.textContent = '#';
-            fragment.append(node);
-            marks.set(gy * columns + gx, { node, gx, gy });
-          }
-        }
-      });
-    });
-  });
+  for (const index of grid.cells) {
+    const gx = index % columns, gy = Math.floor(index / columns);
+    const node = document.createElement('span');
+    node.style.gridArea = (gy + 1) + ' / ' + (gx + 1);
+    node.textContent = '#';
+    fragment.append(node);
+    marks.set(index, { node, gx, gy });
+  }
   signature.replaceChildren(fragment);
 }
 
-function illuminate(mark) {
+function illuminate(mark, touch = false) {
   if (selected === mark) return;
   if (!mark) return darken();
   selected = mark;
   const next = new Map();
   const still = motionOff();
-  const radius = 6;
+  const radius = touch ? 9 : 6;
   for (let dy = -radius; dy <= radius; dy++) {
     for (let dx = -radius; dx <= radius; dx++) {
       const x = mark.gx + dx, y = mark.gy + dy;
@@ -377,16 +372,20 @@ function illuminate(mark) {
       const distance = Math.hypot(dx, dy * 1.25);
       if (!cell || distance > radius) continue;
       const node = cell.node;
-      const heat = distance === 0 ? 'core' : distance < 2 ? 'near' : distance < 3.5 ? 'warm' : distance < 5 ? 'edge' : 'fringe';
+      const d = distance * 6 / radius;
+      const heat = d === 0 ? 'core' : d < 2 ? 'near' : d < 3.5 ? 'warm' : d < 5 ? 'edge' : 'fringe';
       let animation = active.get(node);
       if (node.dataset.heat !== heat) {
-        animation?.cancel();
         node.dataset.heat = heat;
-        // Each new target starts at red. Nearby cells catch up a beat later.
-        animation = !still && node.animate ? node.animate(wheel, {
-          duration: period, iterations: Infinity, fill: 'both',
-          delay: distance * 42
-        }) : null;
+        // During a drag keep overlapping hashes cycling instead of restarting
+        // dozens of animations every time the finger moves by a few pixels.
+        if (!touch || !animation) {
+          animation?.cancel();
+          animation = !still && node.animate ? node.animate(touch ? touchWheel : wheel, {
+            duration: period, iterations: Infinity, fill: 'both',
+            delay: distance * 42
+          }) : null;
+        }
       }
       next.set(node, animation);
     }
@@ -400,16 +399,31 @@ function illuminate(mark) {
 }
 
 function track(event) {
+  if (!event.isPrimary) return;
+  clearTimeout(glowTimer);
   const box = signature.getBoundingClientRect();
   const x = Math.floor((event.clientX - box.left) * columns / box.width);
   const y = Math.floor((event.clientY - box.top) * rows / box.height);
-  illuminate(x >= 0 && x < columns ? marks.get(y * columns + x) : null);
+  const touch = event.pointerType === 'touch';
+  let mark = x >= 0 && x < columns ? marks.get(y * columns + x) : null;
+  if (touch && !mark) {
+    // A finger can easily land in the spaces between two strokes.
+    let best = 36;
+    for (const candidate of marks.values()) {
+      const distance = (candidate.gx - x) ** 2 + ((candidate.gy - y) * 1.25) ** 2;
+      if (distance < best) { mark = candidate; best = distance; }
+    }
+  }
+  illuminate(mark, touch);
 }
 signature.addEventListener('pointermove', track);
 signature.addEventListener('pointerdown', track);
-signature.addEventListener('pointerleave', darken);
+signature.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') darken(); });
 signature.addEventListener('pointercancel', darken);
-signature.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') darken(); });
+signature.addEventListener('pointerup', e => {
+  if (e.pointerType === 'touch' && e.isPrimary) glowTimer = setTimeout(darken, 2400);
+  else if (e.pointerType === 'pen') darken();
+});
 signature.addEventListener('focus', () => {
   if (signature.matches(':focus-visible')) illuminate(marks.values().next().value);
 });
@@ -436,7 +450,7 @@ function updateSignatureMotion() {
   darken();
   document.querySelector('#signature-hint').textContent = motionOff()
     ? 'Hover, touch or use arrow keys to light up the letters'
-    : 'Hold to watch the colors change';
+    : coarse.matches ? 'Tap to light up · Hold or slide to change colors' : 'Hold to watch the colors change';
 }
 updateSignatureMotion();
 new MutationObserver(updateSignatureMotion).observe(page, {attributes:true, attributeFilter:['data-paused']});
