@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#040706">
+  <title>404 · Page not found | Krishna Gelra</title>
+  <link rel="icon" href="/assets/pixel.svg">
+  <style>
+    @font-face { font-family: Jersey; src: url(/assets/fonts/jersey-10.woff2); font-display: swap }
+    @font-face { font-family: Plex; src: url(/assets/fonts/ibm-plex-mono.woff2); font-display: swap }
+    body { margin:0; min-height:100vh; min-height:100svh; background:#040706; color:#f4faf6; display:grid; place-items:center; text-align:center; font:16px/1.6 Plex,monospace }
+    #rain { position:fixed; inset:0; overflow:hidden; z-index:-1; mask-image:radial-gradient(ellipse,#0000 20%,#000 90%) }
+    #rain span { position:absolute; top:0; writing-mode:vertical-rl; text-orientation:upright; color:#54ff99; mask-image:linear-gradient(transparent,black); animation:drop linear infinite }
+    @keyframes drop { from { transform:translateY(-100%) } to { transform:translateY(100vh) } }
+    main { padding:40px 18px }
+    a { color:#54ff99; text-underline-offset:5px }
+    h1 { margin:24px 0 0; font:normal clamp(40px,7vw,74px)/1 Jersey,monospace }
+    strong { display:block; font:normal min(60vw,34vh,310px)/.8 Jersey,monospace; color:#54ff99; text-shadow:0 0 38px #54ff9929 }
+    strong::after { content:""; display:block; height:.8em; margin-top:-.8em; background:repeating-linear-gradient(transparent 0 3px,#04070660 3px 5px) }
+    p { color:#bdcbc3; max-width:34ch; margin:18px auto 28px }
+    nav { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px 26px }
+    nav a { padding:12px 6px }
+    nav a:first-child { background:#54ff99; color:#040706; padding-inline:20px; border-radius:5px; text-decoration:none }
+    a:hover, a:focus-visible { outline:2px solid white; outline-offset:5px }
+    @media (prefers-reduced-motion:reduce) { #rain span { animation-play-state:paused } }
+  </style>
+</head>
+<body>
+  <div id="rain" aria-hidden="true"></div>
+  <main>
+    <a href="/">krishnagelra.cv</a>
+    <h1><strong>404</strong> Page not found</h1>
+    <p>The white rabbit took a different path. Pick up the trail here.</p>
+    <nav aria-label="Portfolio links">
+      <a href="/">Back home</a>
+      <a href="/#projects">View projects ↗</a>
+    </nav>
+  </main>
+  <script>
+    const rain = document.getElementById('rain');
+    const glyphs = '01ABCDEFシツハミラナキテサホネ';
+    for (let i = 0; i < Math.min(90, Math.ceil(innerWidth / 22)); i++) {
+      const stream = document.createElement('span');
+      const duration = 9 + Math.random() * 13;
+      stream.style.left = i * 22 + 'px';
+      stream.style.opacity = .1 + Math.random() * .38;
+      stream.style.animationDuration = duration + 's';
+      stream.style.animationDelay = -Math.random() * duration + 's';
+      stream.textContent = Array.from({length: 32}, () => glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
+      rain.append(stream);
+    }
+  </script>
+</body>
+</html>
