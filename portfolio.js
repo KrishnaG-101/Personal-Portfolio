@@ -172,8 +172,35 @@ function tick(now) {
   animation = requestAnimationFrame(tick);
 }
 
+// Both home links share one typing loop and a stable accessible name.
+const brandLabels = all('.brand span');
+const identities = ['Krishna Gelra', 'KrishnaG-101', '/in/Krishna-Gelra'];
+let typingTimer;
+function updateIdentity(index, count, deleting) {
+  const label = identities[index];
+  for (const node of brandLabels) node.textContent = label.slice(0, count);
+  if (paused || document.hidden) return;
+  if (count === 0) {
+    typingTimer = setTimeout(updateIdentity, 280, (index + 1) % identities.length, 1, false);
+  } else if (!deleting && count === label.length) {
+    typingTimer = setTimeout(updateIdentity, 2700, index, count - 1, true);
+  } else {
+    typingTimer = setTimeout(updateIdentity, deleting ? 55 : 100, index, count + (deleting ? -1 : 1), deleting);
+  }
+}
+
+// Never display a broken image, an empty link, or a fabricated count.
+for (const image of all('.badges img')) {
+  const syncBadge = () => image.parentElement.classList.toggle('loaded', image.naturalWidth > 0);
+  image.addEventListener('load', syncBadge);
+  image.addEventListener('error', syncBadge);
+  if (image.complete) syncBadge();
+}
+
 function setPaused(value) {
   paused = value;
+  clearTimeout(typingTimer);
+  updateIdentity(0, identities[0].length, false);
   root.dataset.paused = String(value);
   pause.textContent = pause.title = value ? 'Resume motion' : 'Pause motion';
   pause.setAttribute('aria-label', pause.title);

@@ -58,11 +58,11 @@
     if (manualPause || matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.paused = 'true';
   </script>
   <link rel="stylesheet" href="assets/motion/motion.css">
-  <link rel="stylesheet" href="style.css?v=scene8">
+  <link rel="stylesheet" href="style.css?v=identity1">
   <script defer src="assets/calendar.js?v=1"></script>
   <script defer src="assets/activity.js?v=vectors3"></script>
   <script defer src="computer.js"></script>
-  <script defer src="portfolio.js?v=scroll7"></script>
+  <script defer src="portfolio.js?v=identity1"></script>
   <script defer src="assets/gsap/gsap.min.js"></script>
   <script defer src="assets/gsap/ScrollTrigger.min.js"></script>
   <script defer src="assets/scroll.js?v=scroll7"></script>
@@ -76,7 +76,7 @@
   <canvas id="rain" aria-hidden="true"></canvas>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#home" aria-label="KrishnaG-101 home"><i class="alien"></i>KrishnaG-101</a>
+      <a class="brand" href="#home" aria-label="Krishna Gelra home"><i class="alien"></i><span aria-hidden="true">Krishna Gelra</span></a>
       <nav aria-label="Main" id="nav">
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
@@ -85,7 +85,7 @@
         <a href="#about">About</a>
       </nav>
       <div class="toolbar">
-        <button class="terminal-link" data-terminal><span class="shell-icon">&gt;_</span> Terminal <kbd>/</kbd></button>
+        <button class="terminal-link" data-terminal aria-label="Open terminal"><span class="shell-icon">&gt;_</span> <span>Terminal</span> <kbd>/</kbd></button>
         <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span></span></button>
       </div>
     </div>
@@ -421,13 +421,17 @@
       <span id="signature-hint">Hold to watch the colors change</span>
     </div>
     <div class="wrap">
-      <a class="brand" href="#home"><i class="alien"></i>KrishnaG-101</a>
+      <a class="brand" href="#home" aria-label="Krishna Gelra home"><i class="alien"></i><span aria-hidden="true">Krishna Gelra</span></a>
       <div class="badges">
         <a href="https://gitviews.com/"><img width="115" height="20" alt="Profile views" src="https://gitviews.com/user/KrishnaG-101.svg?style=flat-square&amp;label=profile%20views&amp;label-color=%23171b1a&amp;color=%2338413e"></a>
         <a href="https://github.com/KrishnaG-101?tab=followers"><img width="96" height="20" alt="GitHub followers" src="https://img.shields.io/github/followers/KrishnaG-101?style=flat-square&amp;label=followers&amp;labelColor=171b1a&amp;color=38413e"></a>
         <a href="https://github.com/KrishnaG-101?tab=repositories&amp;sort=stargazers"><img width="67" height="20" alt="Repository stars" src="https://img.shields.io/github/stars/KrishnaG-101?style=flat-square&amp;label=stars&amp;labelColor=171b1a&amp;color=38413e"></a>
       </div>
-      <a class="inline" href="#home">Back to top</a>
+      <div class="footer-links">
+        <a href="https://github.com/KrishnaG-101" aria-label="Krishna Gelra on GitHub"><i class="github"></i></a>
+        <a href="https://www.linkedin.com/in/krishna-gelra/" aria-label="Krishna Gelra on LinkedIn"><i class="linkedin"></i></a>
+        <a class="inline" href="#home">Back to top</a>
+      </div>
     </div>
   </footer>
 

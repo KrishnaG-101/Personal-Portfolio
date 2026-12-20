@@ -73,6 +73,8 @@ header { position: fixed; inset: 0 0 auto; z-index: 10; background: color-mix(in
 .bar, .hero-foot, .section-top, footer .wrap, .titlebar { justify-content: space-between }
 .bar { height: var(--head); gap: 1rem }
 .brand { font: 1.12rem var(--mono); letter-spacing: -.045em; gap: 13px; min-height: 44px }
+.brand span { width: 10em; white-space: pre }
+.brand span::after { content: ''; display: inline-block; width: .45em; height: .13em; margin-left: .1em; background: var(--accent) }
 .alien, .github, .linkedin { flex-shrink: 0; display: inline-block; width: 20px; height: 20px; background: currentColor; mask: var(--icon) center/contain no-repeat }
 .alien { --icon: url(assets/pixel.svg); width: 31px; height: 26px; color: var(--accent) }
 .github { --icon: url(assets/github.svg) }
@@ -202,7 +204,14 @@ small { color: var(--accent); font-size: .84rem }
 footer { background: var(--bg); border-top: 1px solid var(--line) }
 footer .wrap { padding: 36px 0; gap: 24px; flex-wrap: wrap }
 .badges { gap: 8px }
-.badges a { display: flex; align-items: center; min-height: 44px }
+.badges a, .badges:not(:has(.loaded)) { display: none }
+.badges a.loaded { display: flex; align-items: center; min-height: 44px }
+.footer-links { display: flex; align-items: center }
+.footer-links a { display: grid; place-items: center; min-width: 44px; min-height: 44px }
+.footer-links .inline { margin-left: 14px }
+@media (max-width: 900px) {
+  footer .wrap:last-child { flex-direction: column; gap: 10px }
+}
 .badges img { max-width: 100%; object-fit: contain; font: .75rem var(--mono) }
 dialog { color: var(--ink); width: min(600px,92vw); padding: 0 24px 24px; font-size: .96rem; max-height: 85svh }
 html:has(dialog[open]) { overflow: hidden }
@@ -454,9 +463,6 @@ footer .signature-area { width: min(94%,1720px); padding-top: clamp(40px,6vw,96p
   #terminal .titlebar { margin-bottom: 12px }
   .shortcuts { margin-top: 12px }
 }
-@media (max-width: 345px) {
-  .terminal-link .shell-icon { display: none }
-}
 @media (max-width: 370px) {
   .bar .brand { font-size: .8rem; gap: 5px }
   .bar .alien { width: 20px }
@@ -579,6 +585,13 @@ footer .wrap:last-child { padding-bottom: 72px }
   #inspect { margin: 0 }
   .preview > div[aria-live] { min-height: 96px }
   #workbench .pane .section-top { gap: 6px 16px }
+}
+@media (max-width: 430px) {
+  .toolbar .terminal-link { width: 44px; justify-content: center }
+  .terminal-link span:not(.shell-icon) { display: none }
+}
+@media (max-width: 345px) {
+  .bar .brand { font-size: .75rem }
 }
 
 @media (max-width: 1040px) and (max-height: 410px) and (min-width: 480px) {
