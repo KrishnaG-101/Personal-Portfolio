@@ -321,15 +321,36 @@ let columns, rows, layout;
 let active = new Map();
 let selected, glowTimer;
 const marks = new Map();
+const fading = new Map();
+
+function release(node, animation) {
+  // Use the position on the color wheel rather than forcing a style read for
+  // every hash. "inherit" follows the signature's gray in the current theme.
+  const phase = animation?.effect.getComputedTiming().progress;
+  animation?.cancel();
+  node.removeAttribute('data-heat');
+  if (phase == null || motionOff() || document.hidden) return;
+  const fade = node.animate([
+    { color: light(phase * period) },
+    { color: 'inherit' }
+  ], { duration: 1500, easing: 'cubic-bezier(.25, 0, .3, 1)' });
+  fading.set(node, fade);
+  fade.onfinish = () => {
+    if (fading.get(node) === fade) fading.delete(node);
+  };
+}
 
 function darken() {
   clearTimeout(glowTimer);
-  for (const [node, animation] of active) {
-    animation?.cancel();
-    node.removeAttribute('data-heat');
-  }
+  for (const [node, animation] of active) release(node, animation);
   active.clear();
   selected = null;
+}
+
+function resetSignature() {
+  darken();
+  for (const fade of fading.values()) fade.cancel();
+  fading.clear();
 }
 
 function typeset() {
@@ -338,7 +359,7 @@ function typeset() {
   const key = compact;
   if (layout === key) return;
   layout = key;
-  darken();
+  resetSignature();
   marks.clear();
   const grid = signatureGrid(compact);
   columns = grid.columns;
@@ -377,10 +398,10 @@ function illuminate(mark, touch = false) {
       let animation = active.get(node);
       if (node.dataset.heat !== heat) {
         node.dataset.heat = heat;
-        // During a drag keep overlapping hashes cycling instead of restarting
-        // dozens of animations every time the finger moves by a few pixels.
-        if (!touch || !animation) {
-          animation?.cancel();
+        // Moving across a stroke keeps overlapping hashes on their current hue.
+        if (!animation) {
+          fading.get(node)?.cancel();
+          fading.delete(node);
           animation = !still && node.animate ? node.animate(touch ? touchWheel : wheel, {
             duration: period, iterations: Infinity, fill: 'both',
             delay: distance * 42
@@ -391,9 +412,7 @@ function illuminate(mark, touch = false) {
     }
   }
   for (const [node, animation] of active) {
-    if (next.has(node)) continue;
-    animation?.cancel();
-    node.removeAttribute('data-heat');
+    if (!next.has(node)) release(node, animation);
   }
   active = next;
 }
@@ -421,7 +440,7 @@ signature.addEventListener('pointerdown', track);
 signature.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') darken(); });
 signature.addEventListener('pointercancel', darken);
 signature.addEventListener('pointerup', e => {
-  if (e.pointerType === 'touch' && e.isPrimary) glowTimer = setTimeout(darken, 2400);
+  if (e.pointerType === 'touch' && e.isPrimary) glowTimer = setTimeout(darken, 180);
   else if (e.pointerType === 'pen') darken();
 });
 signature.addEventListener('focus', () => {
@@ -447,7 +466,7 @@ signature.addEventListener('keydown', e => {
 typeset();
 new ResizeObserver(typeset).observe(signature);
 function updateSignatureMotion() {
-  darken();
+  resetSignature();
   document.querySelector('#signature-hint').textContent = motionOff()
     ? 'Hover, touch or use arrow keys to light up the letters'
     : coarse.matches ? 'Tap to light up · Hold or slide to change colors' : 'Hold to watch the colors change';
@@ -455,4 +474,4 @@ function updateSignatureMotion() {
 updateSignatureMotion();
 new MutationObserver(updateSignatureMotion).observe(page, {attributes:true, attributeFilter:['data-paused']});
 reducedMotion.addEventListener('change', updateSignatureMotion);
-document.addEventListener('visibilitychange', darken);
+document.addEventListener('visibilitychange', resetSignature);

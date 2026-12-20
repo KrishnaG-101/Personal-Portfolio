@@ -353,7 +353,7 @@ footer .signature-area { width: min(94%,1720px); padding-top: clamp(40px,6vw,96p
   place-items: center;
   font: 900 calc(125cqw / var(--cols))/1 monospace;
   pointer-events: none;
-  transition: transform .26s ease-out, opacity .2s, text-shadow .25s;
+  transition: transform .4s ease-out, opacity .65s ease-out, text-shadow .85s ease-out;
 }
 #signature [data-heat] { color: #ff3939; transition-duration: .12s }
 #signature [data-heat="fringe"] { opacity: .45 }
